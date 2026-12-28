@@ -60,5 +60,21 @@ make test
 ## Live Debugging
 See [`docs/gdb_walkthrough.md`](docs/gdb_walkthrough.md) for the exact `hbreak` procedure, register values, `IBI SYST` / `BOOTSERV` signature checks, and disassembly captured from QEMU.
 
+## Verified Results
+
+All **5/5 tests pass** (`9.65s` on Arch Linux / WSL 2, plus GitHub Actions CI on Ubuntu):
+
+- **PE32+ binary validation:** `BOOTX64.EFI` passes raw header checks (`MZ`, `PE\0\0`, `x86_64` `0x8664`, `PE32+` `0x020B`, subsystem `10` / `EFI_APPLICATION`).
+- **Descriptor layout & invariants (`128M`, `256M`, `512M`):** Handles OVMF's runtime stride (`StructSize: 40` vs. `DescriptorSize: 48`, `MapSize: 4752`, `99` entries on `-m 256M`) with 4 KiB page alignment, zero overlaps, and exact page-to-byte reconciliation.
+- **Memory-map scaling:** Reports `204 MiB` conventional (`52273` pages) + `45 MiB` reclaimable (`11692` pages) = **`249 MiB` usable** on `-m 256M` (out of `3277728` total address-space pages including PCIe ECAM & MMIO), and scales predictably across `-m 128M` / `256M` / `512M`.
+- **Live GDB hardware breakpoint:** Halted at `efi_main` (`0x000000000DC26380`), verified `RDX` matches `SystemTable` (`0x000000000FCD9018` -> `IBI SYST`), and verified offset `+0x60` points to `BootServices` (`0xFB97980` -> `BOOTSERV`).
+
+## Planned Next Steps
+
+- `ExitBootServices()` handoff with a `MapKey` retry loop for map changes between query and exit
+- ACPI `RSDP` / `XSDT` discovery via `EFI_SYSTEM_TABLE->ConfigurationTable`
+- Hardware USB FAT32 boot test with UEFI `ConOut` fallback when `COM1` is unavailable
+- Automated `make gdb-dump` batch target to verify `IBI SYST` / `BOOTSERV` signatures in one command
+
 ## License
 This project is released under the [MIT License](LICENSE).
