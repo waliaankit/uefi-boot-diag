@@ -137,6 +137,11 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable
     serial_puts("[INFO] FirmwareRevision: ");
     serial_write_hex64(SystemTable->FirmwareRevision);
     serial_puts("\n");
+    serial_puts("[INFO] efi_main: ");
+    serial_write_hex64((UINT64)(UINTN)efi_main);
+    serial_puts(" SystemTable: ");
+    serial_write_hex64((UINT64)(UINTN)SystemTable);
+    serial_puts("\n");
 
     EFI_MEMORY_DESCRIPTOR *map = NULL;
     UINTN map_size = 0;

@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install toolchain and OVMF
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld qemu-system-x86 ovmf make python3-pytest
+
+      - name: Locate OVMF firmware images
+        id: ovmf
+        run: |
+          CODE=$(find /usr/share -iname "OVMF_CODE*.fd" ! -iname "*secboot*" ! -iname "*ms*" ! -iname "*snakeoil*" ! -iname "*amdsev*" ! -iname "*inteltdx*" | grep -i "4m" | sort | head -n1)
+          if [ -n "$CODE" ]; then
+            VARS=$(find /usr/share -iname "OVMF_VARS*.fd" ! -iname "*ms*" ! -iname "*snakeoil*" | grep -i "4m" | sort | head -n1)
+          else
+            CODE=$(find /usr/share -iname "OVMF_CODE*.fd" ! -iname "*secboot*" ! -iname "*ms*" ! -iname "*snakeoil*" ! -iname "*amdsev*" ! -iname "*inteltdx*" | sort | head -n1)
+            VARS=$(find /usr/share -iname "OVMF_VARS*.fd" ! -iname "*ms*" ! -iname "*snakeoil*" | sort | head -n1)
+          fi
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "vars=$VARS" >> "$GITHUB_OUTPUT"
+          echo "OVMF_CODE=$CODE"
+          echo "OVMF_VARS=$VARS"
+          test -n "$CODE" && test -n "$VARS"
+
+      - name: Build BOOTX64.EFI
+        run: make clean && make
+
+      - name: Run headless QEMU pytest suite
+        env:
+          OVMF_CODE: ${{ steps.ovmf.outputs.code }}
+          OVMF_VARS: ${{ steps.ovmf.outputs.vars }}
+          PYTEST: pytest
+        run: make test
