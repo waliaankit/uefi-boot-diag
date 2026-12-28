@@ -59,3 +59,6 @@ make test
 
 ## Live Debugging
 See [`docs/gdb_walkthrough.md`](docs/gdb_walkthrough.md) for the exact `hbreak` procedure, register values, `IBI SYST` / `BOOTSERV` signature checks, and disassembly captured from QEMU.
+
+## License
+This project is released under the [MIT License](LICENSE).
