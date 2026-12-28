@@ -1,0 +1,8 @@
+build/
+*.efi
+*.EFI
+*.fd
+*.o
+*.obj
+__pycache__/
+.pytest_cache/
