@@ -1,10 +1,10 @@
 CC         := clang
 LD         := lld-link
 QEMU       := qemu-system-x86_64
-PYTEST     := pytest
+PYTEST     ?= pytest
 
-OVMF_CODE  := /usr/share/edk2/x64/OVMF_CODE.4m.fd
-OVMF_VARS  := /usr/share/edk2/x64/OVMF_VARS.4m.fd
+OVMF_CODE  ?= /usr/share/edk2/x64/OVMF_CODE.4m.fd
+OVMF_VARS  ?= /usr/share/edk2/x64/OVMF_VARS.4m.fd
 
 BUILD_DIR  := build
 ESP_DIR    := $(BUILD_DIR)/esp
